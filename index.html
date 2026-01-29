@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập: Nước Cứng (Hóa 12)</title>
+    <!-- Nhúng Font chữ hiện đại -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. CÀI ĐẶT MÀU SẮC VÀ FONT --- */
+        :root {
+            --bg-color: #FFF3CD;       /* Vàng nhạt */
+            --primary-color: #0D6EFD;  /* Xanh đậm */
+            --accent-color: #D63384;   /* Hồng đậm */
+            --success-color: #198754;  /* Xanh lá (Đúng) */
+            --error-color: #DC3545;    /* Đỏ (Sai) */
+            --text-color: #333;
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* --- 2. HEADER --- */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 5px solid var(--primary-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 2rem;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            color: var(--accent-color);
+            margin: 10px 0 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* --- 3. COMPONENTS (CARD, BUTTONS) --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border-left: 5px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-weight: 800;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* --- DRAG & DROP STYLES --- */
+        .draggable-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            min-height: 50px;
+        }
+
+        .draggable {
+            background: var(--primary-color);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: grab;
+            user-select: none;
+            font-weight: bold;
+        }
+        
+        .draggable:active {
+            cursor: grabbing;
+        }
+
+        .drop-zones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 100px;
+            background: #fff;
+            position: relative;
+        }
+
+        .drop-zone h4 {
+            margin-top: 0;
+            text-align: center;
+            color: #666;
+        }
+
+        /* --- MATCHING STYLES --- */
+        .match-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+            background: #fdfdfd;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        
+        .match-slot {
+            border: 2px dashed #999;
+            min-height: 40px;
+            background: #fafafa;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- RADIO & CHECKBOX --- */
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f1faff;
+            border-color: var(--primary-color);
+        }
+
+        input[type="radio"]:checked + span {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* --- TRUE/FALSE TABLE --- */
+        .tf-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .tf-table th, .tf-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        .tf-table th:not(:first-child), .tf-table td:not(:first-child) {
+            text-align: center;
+            width: 80px;
+        }
+
+        /* --- INPUT TEXT --- */
+        .input-text {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-top: 5px;
+            font-family: inherit;
+        }
+        
+        .input-text:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
+        }
+
+        /* --- 4. FEEDBACK & BUTTONS --- */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            margin-bottom: 60px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-reset {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .feedback-msg {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e9;
+            color: var(--success-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none; /* Hidden by default */
+        }
+
+        .feedback-error {
+            background-color: #f8d7da;
+            color: var(--error-color);
+        }
+        
+        /* Hiển thị kết quả */
+        #result-board {
+            display: none; /* Hiện khi chấm xong */
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid var(--accent-color);
+            animation: slideDown 0.5s ease;
+        }
+
+        #score-display {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-color);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .drop-zones { grid-template-columns: 1fr; }
+            .match-row { grid-template-columns: 1fr; }
+            .match-slot { margin: 5px 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Phiếu Học Tập Hóa Học 12</h1>
+            <h2>Bài 19: Nước Cứng & Làm Mềm Nước Cứng</h2>
+        </header>
+
+        <!-- THÔNG TIN HỌC SINH -->
+        <section class="card" id="student-info" style="border-left: 5px solid var(--accent-color);">
+            <div class="section-title">
+                <span>THÔNG TIN HỌC SINH</span>
+                <span class="badge" style="background-color: var(--accent-color);">Bắt buộc</span>
+            </div>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <div style="flex: 2; min-width: 200px;">
+                    <label for="student-name" style="font-weight: bold; display: block; margin-bottom: 5px;">Họ và tên:</label>
+                    <input type="text" id="student-name" class="input-text" placeholder="Nhập họ tên của bạn...">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label for="student-class" style="font-weight: bold; display: block; margin-bottom: 5px;">Lớp:</label>
+                    <input type="text" id="student-class" class="input-text" placeholder="Ví dụ: 12A1">
+                </div>
+            </div>
+        </section>
+
+        <!-- BẢNG KẾT QUẢ (Ẩn mặc định) -->
+        <div id="result-board">
+            <h3>KẾT QUẢ CỦA BẠN</h3>
+            <p id="student-display" style="color: #555; font-style: italic;"></p>
+            <div id="score-display">0/10</div>
+            <p id="comment-display" style="font-size: 1.2rem; font-weight: bold;"></p>
+        </div>
+
+        <form id="quiz-form">
+            
+            <!-- PHẦN 1: KÉO THẢ (1 Điểm) -->
+            <section class="card" id="card-p1">
+                <div class="section-title">
+                    <span>I. PHÂN LOẠI (1.0đ)</span>
+                    <span class="badge">Kéo - Thả</span>
+                </div>
+                <p>Kéo các ion/hợp chất vào đúng loại nước cứng:</p>
+                
+                <!-- Khu vực chứa các chất cần kéo -->
+                <div class="draggable-container" id="source-container">
+                    <div class="draggable" draggable="true" id="drag1" data-value="temp">Ca(HCO<sub>3</sub>)<sub>2</sub></div>
+                    <div class="draggable" draggable="true" id="drag2" data-value="perm">MgSO<sub>4</sub></div>
+                    <div class="draggable" draggable="true" id="drag3" data-value="perm">CaCl<sub>2</sub></div>
+                    <div class="draggable" draggable="true" id="drag4" data-value="temp">Mg(HCO<sub>3</sub>)<sub>2</sub></div>
+                </div>
+
+                <!-- Khu vực thả -->
+                <div class="drop-zones">
+                    <div class="drop-zone" id="zone-temp" data-type="temp">
+                        <h4>Nước cứng tạm thời</h4>
+                    </div>
+                    <div class="drop-zone" id="zone-perm" data-type="perm">
+                        <h4>Nước cứng vĩnh cửu</h4>
+                    </div>
+                </div>
+                <div class="feedback-msg" id="fb-p1"></div>
+            </section>
+
+            <!-- PHẦN 2: NỐI (2 Điểm) -->
+            <section class="card" id="card-p2">
+                <div class="section-title">
+                    <span>II. GHÉP NỐI (2.0đ)</span>
+                    <span class="badge">Tư duy Logic</span>
+                </div>
+                <p>Kéo các ô ở cột "Dữ liệu" vào ô trống thích hợp để hoàn thành chuỗi logic:</p>
+                
+                <div class="draggable-container">
+                    <div class="draggable" draggable="true" id="match1" data-match="cause">Phân hủy nhiệt</div>
+                    <div class="draggable" draggable="true" id="match2" data-match="method">Dùng Giấm/Chanh</div>
+                </div>
+
+                <div class="match-row">
+                    <div style="text-align: center; font-weight: bold;">Hiện tượng:<br>Lớp cặn trong ấm đun nước</div>
+                    <div style="text-align: center;">⬇️ Nguyên nhân?</div>
+                    <div class="match-slot drop-zone-slot" data-expect="cause"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-slot drop-zone-slot" style="visibility: hidden;"></div> <!-- Spacer -->
+                    <div style="text-align: center;">⬇️ Xử lí dân gian?</div>
+                    <div class="match-slot drop-zone-slot" data-expect="method"></div>
+                </div>
+                <div class="feedback-msg" id="fb-p2"></div>
+            </section>
+
+            <!-- PHẦN 3: TRẮC NGHIỆM (3 Điểm) -->
+            <section class="card" id="card-p3">
+                <div class="section-title">
+                    <span>III. TRẮC NGHIỆM (3.0đ)</span>
+                    <span class="badge">Chọn 1 đáp án</span>
+                </div>
+
+                <!-- Câu 1 -->
+                <div class="q-block" id="mcq-1">
+                    <p><b>Câu 1:</b> Nước cứng là nước chứa nhiều ion nào sau đây?</p>
+                    <div class="option-group">
+                        <label class="option-label"><input type="radio" name="q1" value="A"> <span>A. Na<sup>+</sup>, K<sup>+</sup></span></label>
+                        <label class="option-label"><input type="radio" name="q1" value="B"> <span>B. Ca<sup>2+</sup>, Mg<sup>2+</sup></span></label>
+                        <label class="option-label"><input type="radio" name="q1" value="C"> <span>C. Al<sup>3+</sup>, Fe<sup>3+</sup></span></label>
+                        <label class="option-label"><input type="radio" name="q1" value="D"> <span>D. Cl<sup>-</sup>, SO<sub>4</sub><sup>2-</sup></span></label>
+                    </div>
+                    <div class="feedback-msg">Đáp án đúng: B</div>
+                </div>
+                <br>
+                <!-- Câu 2 -->
+                <div class="q-block" id="mcq-2">
+                    <p><b>Câu 2:</b> Nguyên tắc làm mềm nước cứng là:</p>
+                    <div class="option-group">
+                        <label class="option-label"><input type="radio" name="q2" value="A"> <span>A. Oxi hóa các ion Ca<sup>2+</sup>, Mg<sup>2+</sup></span></label>
+                        <label class="option-label"><input type="radio" name="q2" value="B"> <span>B. Khử các ion Ca<sup>2+</sup>, Mg<sup>2+</sup></span></label>
+                        <label class="option-label"><input type="radio" name="q2" value="C"> <span>C. Làm giảm nồng độ ion Ca<sup>2+</sup>, Mg<sup>2+</sup></span></label>
+                        <label class="option-label"><input type="radio" name="q2" value="D"> <span>D. Làm tăng nồng độ ion Ca<sup>2+</sup>, Mg<sup>2+</sup></span></label>
+                    </div>
+                    <div class="feedback-msg">Đáp án đúng: C</div>
+                </div>
+                <br>
+                <!-- Câu 3 -->
+                <div class="q-block" id="mcq-3">
+                    <p><b>Câu 3:</b> Để làm mềm nước cứng tạm thời, cách đơn giản nhất là:</p>
+                    <div class="option-group">
+                        <label class="option-label"><input type="radio" name="q3" value="A"> <span>A. Dùng HCl</span></label>
+                        <label class="option-label"><input type="radio" name="q3" value="B"> <span>B. Đun sôi</span></label>
+                        <label class="option-label"><input type="radio" name="q3" value="C"> <span>C. Dùng NaCl</span></label>
+                        <label class="option-label"><input type="radio" name="q3" value="D"> <span>D. Cho tác dụng với Ozone</span></label>
+                    </div>
+                    <div class="feedback-msg">Đáp án đúng: B</div>
+                </div>
+                <br>
+                <!-- Câu 4 -->
+                <div class="q-block" id="mcq-4">
+                    <p><b>Câu 4:</b> Chất nào sau đây dùng để làm mềm nước cứng vĩnh cửu?</p>
+                    <div class="option-group">
+                        <label class="option-label"><input type="radio" name="q4" value="A"> <span>A. Ca(OH)<sub>2</sub></span></label>
+                        <label class="option-label"><input type="radio" name="q4" value="B"> <span>B. Na<sub>2</sub>CO<sub>3</sub></span></label>
+                        <label class="option-label"><input type="radio" name="q4" value="C"> <span>C. HCl</span></label>
+                        <label class="option-label"><input type="radio" name="q4" value="D"> <span>D. NaCl</span></label>
+                    </div>
+                    <div class="feedback-msg">Đáp án đúng: B</div>
+                </div>
+            </section>
+
+            <!-- PHẦN 4: ĐÚNG / SAI (2 Điểm) -->
+            <section class="card" id="card-p4">
+                <div class="section-title">
+                    <span>IV. ĐÚNG / SAI (2.0đ)</span>
+                    <span class="badge">Tích chọn</span>
+                </div>
+                <table class="tf-table">
+                    <thead>
+                        <tr>
+                            <th>Mệnh đề</th>
+                            <th>Đúng</th>
+                            <th>Sai</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr id="tf-row-1">
+                            <td>1. Nước mềm là nước chứa ít hoặc không chứa ion Ca<sup>2+</sup>, Mg<sup>2+</sup>.</td>
+                            <td><input type="radio" name="tf1" value="D"></td>
+                            <td><input type="radio" name="tf1" value="S"></td>
+                        </tr>
+                        <tr id="tf-row-2">
+                            <td>2. Đun sôi có thể làm mềm nước cứng vĩnh cửu.</td>
+                            <td><input type="radio" name="tf2" value="D"></td>
+                            <td><input type="radio" name="tf2" value="S"></td>
+                        </tr>
+                        <tr id="tf-row-3">
+                            <td>3. Nước cứng làm giảm khả năng tạo bọt của xà phòng.</td>
+                            <td><input type="radio" name="tf3" value="D"></td>
+                            <td><input type="radio" name="tf3" value="S"></td>
+                        </tr>
+                        <tr id="tf-row-4">
+                            <td>4. Có thể dùng Ca(OH)<sub>2</sub> vừa đủ để làm mềm nước cứng tạm thời.</td>
+                            <td><input type="radio" name="tf4" value="D"></td>
+                            <td><input type="radio" name="tf4" value="S"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="feedback-msg" id="fb-p4"></div>
+            </section>
+
+            <!-- PHẦN 5: TÌNH HUỐNG (2 Điểm) -->
+            <section class="card" id="card-p5">
+                <div class="section-title">
+                    <span>V. TÌNH HUỐNG THỰC TẾ (2.0đ)</span>
+                    <span class="badge">Điền từ</span>
+                </div>
+                <p><i>"Ấm đun nước lâu ngày thường xuất hiện lớp cặn trắng ở đáy ấm."</i></p>
+                
+                <div class="q-block" id="sa-1">
+                    <p>1. Thành phần hóa học chính của lớp cặn này là gì? (Nhập CTHH)</p>
+                    <input type="text" class="input-text" id="input-sa1" placeholder="Ví dụ: CaCO3">
+                    <div class="feedback-msg">Đáp án: CaCO3</div>
+                </div>
+
+                <div class="q-block" id="sa-2">
+                    <p>2. Để làm sạch cặn, người ta thường dùng dung dịch nào có sẵn trong bếp?</p>
+                    <input type="text" class="input-text" id="input-sa2" placeholder="Nhập tên dung dịch...">
+                    <div class="feedback-msg">Đáp án: Giấm hoặc Chanh</div>
+                </div>
+                
+                <div class="q-block" id="sa-3">
+                    <p>3. Phản ứng hòa tan cặn thuộc loại phản ứng gì? (Axit-Bazơ hay Oxi hóa-Khử)</p>
+                    <input type="text" class="input-text" id="input-sa3" placeholder="Nhập loại phản ứng...">
+                    <div class="feedback-msg">Đáp án: Axit-Bazơ (hoặc Trao đổi)</div>
+                </div>
+            </section>
+
+            <!-- NÚT CHỨC NĂNG -->
+            <div class="controls">
+                <button type="button" class="btn btn-submit" onclick="gradeQuiz()">CHẤM ĐIỂM</button>
+                <button type="button" class="btn btn-reset" onclick="resetQuiz()">LÀM LẠI</button>
+            </div>
+
+        </form>
+
+        <footer style="text-align: center; color: #777; font-size: 0.9rem; margin-top: 20px;">
+            &copy; 2024 - Phiếu học tập Hóa học 12 | Thiết kế tương tác
+        </footer>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+
+        // 1. DRAG & DROP LOGIC
+        const draggables = document.querySelectorAll('.draggable');
+        const dropZones = document.querySelectorAll('.drop-zone, .drop-zone-slot');
+        const sourceContainer = document.getElementById('source-container');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault(); // Cho phép drop
+                zone.style.background = '#e9ecef';
+            });
+            
+            zone.addEventListener('dragleave', () => {
+                zone.style.background = '';
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.style.background = '';
+                const draggable = document.querySelector('.dragging');
+                // Nếu vùng thả là slot (cho Phần 2) và đã có item, thì đẩy item cũ về source
+                if(zone.classList.contains('match-slot') && zone.children.length > 0) {
+                     sourceContainer.appendChild(zone.children[0]);
+                }
+                zone.appendChild(draggable);
+            });
+        });
+        
+        // Cho phép kéo về lại source
+        sourceContainer.addEventListener('dragover', e => {
+            e.preventDefault();
+            sourceContainer.style.background = '#e2e6ea';
+        });
+        sourceContainer.addEventListener('dragleave', () => { sourceContainer.style.background = '#f8f9fa'; });
+        sourceContainer.addEventListener('drop', e => {
+            e.preventDefault();
+            sourceContainer.style.background = '#f8f9fa';
+            const draggable = document.querySelector('.dragging');
+            sourceContainer.appendChild(draggable);
+        });
+
+
+        // 2. LOGIC CHẤM ĐIỂM
+        function gradeQuiz() {
+            // CHECK THÔNG TIN HỌC SINH
+            const studentName = document.getElementById('student-name').value.trim();
+            const studentClass = document.getElementById('student-class').value.trim();
+
+            if (!studentName || !studentClass) {
+                alert("Vui lòng nhập đầy đủ HỌ TÊN và LỚP trước khi nộp bài!");
+                document.getElementById('student-info').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                // Focus vào ô còn thiếu
+                if(!studentName) document.getElementById('student-name').focus();
+                else document.getElementById('student-class').focus();
+                return; // Dừng hàm, không chấm điểm
+            }
+
+            let totalScore = 0;
+            const maxScore = 10;
+            
+            // --- PHẦN 1: KÉO THẢ (1 điểm -> 0.25đ/item đúng) ---
+            let p1Score = 0;
+            const zoneTemp = document.getElementById('zone-temp');
+            const zonePerm = document.getElementById('zone-perm');
+            
+            // Check Temp zone
+            Array.from(zoneTemp.children).forEach(child => {
+                if(child.dataset.value === 'temp') p1Score += 0.25;
+            });
+            // Check Perm zone
+            Array.from(zonePerm.children).forEach(child => {
+                if(child.dataset.value === 'perm') p1Score += 0.25;
+            });
+
+            handleVisualFeedback('card-p1', p1Score, 1, 'fb-p1', 
+                p1Score === 1 ? "Chính xác hoàn toàn!" : "Hãy xem lại phân loại ion HCO3- (Tạm thời) và SO4/Cl (Vĩnh cửu).");
+            totalScore += p1Score;
+
+
+            // --- PHẦN 2: GHÉP NỐI (2 điểm -> 1.0đ/item đúng) ---
+            let p2Score = 0;
+            const slots = document.querySelectorAll('.match-slot.drop-zone-slot');
+            
+            slots.forEach(slot => {
+                if(slot.children.length > 0) {
+                    const item = slot.children[0];
+                    if(item.dataset.match === slot.dataset.expect) {
+                        p2Score += 1;
+                    }
+                }
+            });
+            
+            handleVisualFeedback('card-p2', p2Score, 2, 'fb-p2', 
+                p2Score === 2 ? "Rất tốt! Bạn hiểu rõ cơ chế." : "Gợi ý: Nhiệt phân tạo cặn, dùng axit (chanh/giấm) để hòa tan cặn.");
+            totalScore += p2Score;
+
+
+            // --- PHẦN 3: TRẮC NGHIỆM (3 điểm -> 0.75đ/câu) ---
+            const mcqAnswers = { q1: 'B', q2: 'C', q3: 'B', q4: 'B' };
+            let p3Score = 0;
+            
+            for (let i = 1; i <= 4; i++) {
+                const qName = 'q' + i;
+                const radios = document.getElementsByName(qName);
+                let userAns = null;
+                radios.forEach(r => { if(r.checked) userAns = r.value; });
+                
+                const container = document.getElementById('mcq-' + i);
+                const feedbackDiv = container.querySelector('.feedback-msg');
+                
+                // Reset style
+                container.style.borderLeft = 'none';
+                feedbackDiv.style.display = 'none';
+
+                if(userAns === mcqAnswers[qName]) {
+                    p3Score += 0.75;
+                    container.style.borderLeft = '5px solid var(--success-color)';
+                } else {
+                    container.style.borderLeft = '5px solid var(--error-color)';
+                    feedbackDiv.style.display = 'block';
+                    feedbackDiv.classList.add('feedback-error');
+                }
+            }
+            totalScore += p3Score;
+
+
+            // --- PHẦN 4: ĐÚNG / SAI (2 điểm -> 0.5đ/câu) ---
+            const tfAnswers = { tf1: 'D', tf2: 'S', tf3: 'D', tf4: 'D' };
+            let p4Score = 0;
+            const tfRows = [1, 2, 3, 4];
+
+            tfRows.forEach(idx => {
+                const qName = 'tf' + idx;
+                const radios = document.getElementsByName(qName);
+                let userAns = null;
+                radios.forEach(r => { if(r.checked) userAns = r.value; });
+                
+                const row = document.getElementById('tf-row-' + idx);
+                // Reset color
+                row.style.backgroundColor = '';
+
+                if(userAns === tfAnswers[qName]) {
+                    p4Score += 0.5;
+                    row.style.backgroundColor = '#d1e7dd'; // Green tint
+                } else if(userAns) {
+                    row.style.backgroundColor = '#f8d7da'; // Red tint
+                }
+            });
+            
+            handleVisualFeedback('card-p4', p4Score, 2, 'fb-p4', 
+                p4Score === 2 ? "Tuyệt vời!" : "Lưu ý: Đun sôi chỉ làm mềm nước cứng tạm thời.");
+            totalScore += p4Score;
+
+
+            // --- PHẦN 5: TỰ LUẬN/TÌNH HUỐNG (2 điểm -> ~0.66đ/ý, làm tròn tổng thể) ---
+            // Quy ước: Ý 1 (0.5đ), Ý 2 (0.75đ), Ý 3 (0.75đ)
+            let p5Score = 0;
+            
+            // Ý 1: CaCO3
+            const a1 = document.getElementById('input-sa1').value.trim().toUpperCase();
+            const sa1Div = document.getElementById('sa-1');
+            if(a1 === 'CACO3') {
+                p5Score += 0.5;
+                highlightInput(sa1Div, true);
+            } else {
+                highlightInput(sa1Div, false);
+            }
+
+            // Ý 2: Giấm, Chanh, Axit
+            const a2 = document.getElementById('input-sa2').value.trim().toLowerCase();
+            const sa2Div = document.getElementById('sa-2');
+            const validA2 = ['giấm', 'dấm', 'chanh', 'axit', 'acetic', 'ch3cooh'];
+            if(validA2.some(v => a2.includes(v))) {
+                p5Score += 0.75;
+                highlightInput(sa2Div, true);
+            } else {
+                highlightInput(sa2Div, false);
+            }
+
+            // Ý 3: Axit-bazo, trao đổi
+            const a3 = document.getElementById('input-sa3').value.trim().toLowerCase();
+            const sa3Div = document.getElementById('sa-3');
+            const validA3 = ['axit', 'bazơ', 'base', 'trao đổi'];
+            if(validA3.some(v => a3.includes(v))) {
+                p5Score += 0.75;
+                highlightInput(sa3Div, true);
+            } else {
+                highlightInput(sa3Div, false);
+            }
+            
+            totalScore += p5Score;
+
+            // HIỂN THỊ KẾT QUẢ CHUNG
+            showFinalResult(totalScore, studentName, studentClass);
+        }
+
+        // --- HÀM HỖ TRỢ ---
+
+        function handleVisualFeedback(cardId, currentScore, maxScore, feedbackId, msgText) {
+            const card = document.getElementById(cardId);
+            const fb = document.getElementById(feedbackId);
+            
+            fb.style.display = 'block';
+            fb.textContent = `Điểm: ${currentScore}/${maxScore}. ${msgText}`;
+            
+            if(currentScore === maxScore) {
+                card.style.borderLeft = '5px solid var(--success-color)';
+                fb.classList.remove('feedback-error');
+            } else {
+                card.style.borderLeft = '5px solid var(--error-color)';
+                fb.classList.add('feedback-error');
+            }
+        }
+
+        function highlightInput(container, isCorrect) {
+            const fb = container.querySelector('.feedback-msg');
+            const input = container.querySelector('input');
+            
+            if(isCorrect) {
+                input.style.borderColor = 'var(--success-color)';
+                input.style.backgroundColor = '#f0fff4';
+                fb.style.display = 'none';
+            } else {
+                input.style.borderColor = 'var(--error-color)';
+                input.style.backgroundColor = '#fff5f5';
+                fb.style.display = 'block';
+                fb.classList.add('feedback-error');
+            }
+        }
+
+        function showFinalResult(score, name, className) {
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            const board = document.getElementById('result-board');
+            const scoreTxt = document.getElementById('score-display');
+            const comment = document.getElementById('comment-display');
+            const studentInfo = document.getElementById('student-display');
+            
+            board.style.display = 'block';
+            studentInfo.textContent = `Học sinh: ${name} - Lớp: ${className}`;
+            
+            // Làm tròn 2 chữ số thập phân
+            score = Math.round(score * 100) / 100;
+            scoreTxt.textContent = `${score} / 10`;
+            
+            if (score >= 9.0) {
+                comment.textContent = "🌟 Xuất sắc! Bạn là chuyên gia Hóa học!";
+                comment.style.color = "var(--success-color)";
+            } else if (score >= 7.0) {
+                comment.textContent = "👍 Tốt! Bạn đã nắm vững kiến thức cơ bản.";
+                comment.style.color = "var(--primary-color)";
+            } else if (score >= 5.0) {
+                comment.textContent = "⚠️ Cần cố gắng hơn! Hãy xem lại các lỗi sai nhé.";
+                comment.style.color = "#fd7e14";
+            } else {
+                comment.textContent = "❗ Cần ôn tập lại kỹ lưỡng bài 19.";
+                comment.style.color = "var(--error-color)";
+            }
+        }
+
+        function resetQuiz() {
+            if(confirm("Bạn có chắc muốn làm lại từ đầu không?")) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
